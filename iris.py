@@ -11,7 +11,6 @@ from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import confusion_matrix
 import matplotlib.pyplot as plt
-import seaborn as sns
 import numpy as np
 
 # Load the iris dataset
@@ -55,14 +54,32 @@ cm = confusion_matrix(y_true=expected, y_pred=predicted)
 print("\nConfusion Matrix:")
 print(cm)
 
-plt.figure(figsize=(8, 6))
-sns.heatmap(cm, annot=True, fmt='d', cmap='Blues',
-            xticklabels=iris.target_names,
-            yticklabels=iris.target_names)
-plt.xlabel('Predicted')
-plt.ylabel('Expected')
-plt.title('Iris Classification Confusion Matrix')
+# Plot the confusion matrix using only matplotlib
+fig, ax = plt.subplots(figsize=(8, 6))
+im = ax.imshow(cm, cmap='Blues')
+
+# Add a colorbar
+plt.colorbar(im, ax=ax)
+
+# Set the tick labels to the species names
+ax.set_xticks(np.arange(len(iris.target_names)))
+ax.set_yticks(np.arange(len(iris.target_names)))
+ax.set_xticklabels(iris.target_names)
+ax.set_yticklabels(iris.target_names)
+
+# Write the count value in each cell
+# Use white text on dark cells, black text on light cells, for readability
+threshold = cm.max() / 2.0
+for i in range(cm.shape[0]):
+    for j in range(cm.shape[1]):
+        color = 'white' if cm[i, j] > threshold else 'black'
+        ax.text(j, i, str(cm[i, j]),
+                ha='center', va='center', color=color, fontsize=14)
+
+ax.set_xlabel('Predicted')
+ax.set_ylabel('Expected')
+ax.set_title('Iris Classification Confusion Matrix')
 plt.tight_layout()
-plt.savefig('/home/claude/iris_confusion_matrix.png', dpi=80)
+plt.savefig('iris_confusion_matrix.png', dpi=80)
 plt.show()
 print("\nConfusion matrix saved!")
